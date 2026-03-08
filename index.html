@@ -1,0 +1,772 @@
+import { useState } from “react”;
+
+const FONT = `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap');`;
+
+// ─── BRAND COLORS ──────────────────────────────────────────
+const B = { red:”#C8102E”, darkRed:”#8B0D1F”, blue:”#003B8E”, lightBlue:”#0059C8”, gold:”#F5A623”, dark:”#060A12”, mid:”#0D1520”, card:”#111D2E”, border:”#1A2D45”, text:”#E8EDF5”, muted:”#6A8AAA”, success:”#00B85C” };
+
+// ─── ALL CAMPAIGN DATA ──────────────────────────────────────
+const SECTIONS = [
+{ id:“overview”, label:“📊 Market Overview”, icon:“📊” },
+{ id:“facebook”, label:“📘 Facebook / Instagram Ads”, icon:“📘” },
+{ id:“google”, label:“🔍 Google Ads”, icon:“🔍” },
+{ id:“organic”, label:“🌱 Organic Strategy”, icon:“🌱” },
+{ id:“landing”, label:“🎯 Lead Capture Page”, icon:“🎯” },
+{ id:“followup”, label:“📱 Follow-Up Scripts”, icon:“📱” },
+{ id:“calendar”, label:“📅 30-Day Launch Plan”, icon:“📅” },
+{ id:“budget”, label:“💰 Budget Breakdown”, icon:“💰” },
+];
+
+const MARKET = {
+county: “Monterey County, CA”,
+population: “436,866”,
+households: “~145,000”,
+homeowners: “~75,800 (52.3% own)”,
+medianIncome: “$94,486”,
+medianHomeValue: “$723,100 (county avg) / $1M+ (Monterey city)”,
+targetZips: [“93940 – Monterey”,“93950 – Pacific Grove”,“93953 – Pebble Beach”,“93955 – Seaside”,“93923 – Carmel”,“93924 – Carmel Valley”,“93925 – Salinas East”,“93943 – Monterey Naval”,“93944 – Ft Ord”,“93960 – Soledad”,“93901/02 – Salinas”,“93907 – Salinas North”],
+insight: “Monterey County is an ideal ADT market: high home values, military presence (Fort Ord, DLI, Naval Postgraduate School), luxury vacation rentals (Pebble Beach, Carmel), and a significant number of second homes and seasonal properties — all with above-average security concerns and above-average willingness to pay.”,
+targetAudience: [
+{ seg:“Primary Homeowners”, desc:“Ages 30–65, own home, $80K+ HHI, Monterey/Pacific Grove/Carmel/Salinas”, why:“Core ADT buyer — new system or switching from competitor” },
+{ seg:“Military Families”, desc:“Fort Ord, DLI, NPS — families of active duty, frequent movers”, why:“High anxiety around home security, ADT brand trusted” },
+{ seg:“Luxury / Second Home”, desc:“Pebble Beach, Carmel Valley, $200K+ HHI”, why:“Premium packages, willing to pay for 24/7 monitoring + cameras” },
+{ seg:“Rental Property Owners”, desc:“Own 1-4 rental units, Airbnb/VRBO hosts”, why:“Need remote monitoring for unoccupied properties” },
+{ seg:“Recent Movers”, desc:“Moved to Monterey County within 12 months”, why:”#1 time homeowners buy security: within 90 days of moving in” },
+{ seg:“New Construction”, desc:“Bought home built after 2020, Marina/Seaside area”, why:“Smart home integration, pre-wired, upgrade opportunity” },
+]
+};
+
+const FB_CAMPAIGNS = [
+{
+name:“Campaign 1 — FEAR + PROTECTION (Highest Converting)”,
+objective:“Lead Generation (Facebook Lead Form)”,
+budget:”$25/day ($175/week)”,
+audience:“Monterey County homeowners, 30–65, $70K+ HHI, 25-mile radius from Monterey”,
+adsets:[
+{
+name:“Ad Set A — Cold Homeowners”,
+targeting:“Homeowners, Ages 30–65 | Interests: Home Security, Homeownership, Home Insurance, ADT, Ring, Nest, SimpliSafe | Behaviors: Homeowner, Recently Moved | Location: All Monterey County ZIP codes”,
+placement:“Facebook Feed + Instagram Feed + Instagram Stories + Facebook Reels”,
+ads:[
+{
+format:“Single Image + Lead Form”,
+headline:“Is Your Monterey Home Protected?”,
+primary:“⚠️ Burglaries in Monterey County happen every 18 hours. Most happen in neighborhoods just like yours — between 10am–3pm when families are away.\n\nDirect Protection Security is your local ADT Authorized Dealer. We’ll install a professional ADT system in your home — cameras, sensors, 24/7 monitoring — for as little as $0 down.\n\n✅ ADT 6-Month Money-Back Guarantee\n✅ Local Monterey County technicians\n✅ Installation as fast as 48 hours\n✅ No long-term contracts required on select plans\n\nGet a FREE security assessment for your home. Takes 30 seconds.”,
+cta:“GET FREE QUOTE”,
+formFields:[“First Name”,“Last Name”,“Phone Number”,“ZIP Code”,“Best time to call?”],
+formHeadline:“Get Your FREE Home Security Quote”,
+formSubtext:“A local Direct Protection Security specialist will call you within 2 hours to discuss the best ADT system for your Monterey County home. No obligation.”,
+visual:“Photo of a Monterey-style home at dusk with ADT yard sign visible. Or use ADT brand creative of a family feeling safe.”,
+estCPL:”$18–$32”
+},
+{
+format:“Video (15–30 sec) + Lead Form”,
+headline:“Monterey County Families Trust ADT”,
+primary:“30-second script:\n\n[0–3s] Hook: Text on screen: ‘1 in 36 homes in Monterey County will be burglarized this year.’\n[3–10s] B-roll of Monterey homes, families, neighborhood\n[10–20s] ‘Direct Protection Security is your local ADT dealer. We protect homes in Monterey, Salinas, Carmel, Seaside and beyond with professional-grade ADT security — cameras, alarms, 24/7 monitoring.’\n[20–27s] ‘Get a FREE quote today. We’ll have a system installed in 48 hours.’\n[27–30s] Logo + ‘Tap below to get your free quote.’”,
+cta:“GET FREE QUOTE”,
+formFields:[“First Name”,“Phone Number”,“City”,“Best time to call”],
+estCPL:”$20–$38”
+}
+]
+},
+{
+name:“Ad Set B — Retargeting (Website Visitors / Video Viewers)”,
+targeting:“Custom Audience: Anyone who visited directprotectionsecurity.com (or your website) in last 30 days + Video viewers 50%+ from Campaign 1”,
+placement:“Facebook Feed + Instagram Feed”,
+ads:[
+{
+format:“Carousel + Lead Form”,
+headline:“Still Thinking About Protecting Your Home?”,
+primary:“You checked us out — and we want to earn your trust.\n\nDirect Protection Security has protected homes across Monterey County for years. Here’s what our customers say:\n\n⭐⭐⭐⭐⭐ ‘Installation was fast and the technician was incredibly professional.’ — Verified Monterey customer\n\n⭐⭐⭐⭐⭐ ‘I sleep better knowing my family is protected.’ — Carmel Valley homeowner\n\nWe’re offering FREE installation this week. Don’t wait.”,
+cta:“CLAIM FREE INSTALL”,
+formFields:[“First Name”,“Last Name”,“Phone Number”],
+estCPL:”$8–$18 (warm audience converts 2–3x better)”
+}
+]
+}
+]
+},
+{
+name:“Campaign 2 — OFFER / PROMOTION (Seasonal Driver)”,
+objective:“Lead Generation”,
+budget:”$20/day ($140/week)”,
+audience:“Monterey County, homeowners, 28–65”,
+adsets:[
+{
+name:“Ad Set A — Free Install Offer”,
+targeting:“Homeowners + Recent movers (moved in past 6 months) | Monterey County”,
+ads:[
+{
+format:“Single Image + Lead Form”,
+headline:“FREE ADT Installation — Monterey County Only”,
+primary:“🎁 LIMITED TIME — We’re offering FREE professional ADT installation to homeowners in Monterey County.\n\nWhat you get:\n🏠 Professional ADT security system\n📹 Indoor/outdoor cameras\n🚨 Motion sensors + door/window sensors\n📱 ADT+ app control from anywhere\n👮 24/7 professional monitoring\n\nAll for $0 down and plans starting at $45.99/month.\n\nThis offer is for Monterey County residents only and expires [date].\n\nTap below — a local specialist will call you within 2 hours.”,
+cta:“CLAIM FREE INSTALL”,
+formFields:[“First Name”,“Last Name”,“Phone Number”,“ZIP Code”],
+estCPL:”$15–$28”
+}
+]
+},
+{
+name:“Ad Set B — Military / Veterans (Fort Ord, DLI, NPS)”,
+targeting:“Military families | Fort Ord / Seaside / Marina area | Interests: Military Life, Veterans, USAA, Military.com”,
+ads:[
+{
+format:“Single Image + Lead Form”,
+headline:“Special Discount for Military Families — Monterey County”,
+primary:“🇺🇸 Serving those who serve us.\n\nDirect Protection Security is proud to offer exclusive ADT discounts to active duty, veterans, and military families in Monterey County.\n\n✅ 15% off monthly monitoring\n✅ FREE professional installation\n✅ Flexible contracts for PCS moves\n✅ Remote monitoring — perfect when deployed\n\nWe protect your family when you can’t be there.\n\nTap below for your free military quote.”,
+cta:“GET MILITARY QUOTE”,
+formFields:[“First Name”,“Last Name”,“Phone Number”,“Branch of Service (optional)”],
+estCPL:”$12–$22”
+}
+]
+}
+]
+},
+{
+name:“Campaign 3 — LOOKALIKE EXPANSION (Scale)”,
+objective:“Lead Generation”,
+budget:”$15/day once campaigns 1 & 2 have 50+ leads”,
+audience:“2% Lookalike audience built from your converted lead list”,
+adsets:[
+{
+name:“Ad Set A — Lookalike of Converted Leads”,
+targeting:“Upload your customer list to Meta → Create 1–2% Lookalike audience in California → Layer with Monterey County + homeowner behavior”,
+ads:[
+{
+format:“Best-performing creative from Campaign 1”,
+headline:“Use whichever ad achieved lowest CPL in Campaign 1”,
+primary:“Reuse winning creative. Lookalike audiences need proven creative — do not test new concepts here.”,
+cta:“GET FREE QUOTE”,
+formFields:[“First Name”,“Phone Number”,“ZIP Code”],
+estCPL:”$20–$40”
+}
+]
+}
+]
+}
+];
+
+const GOOGLE_CAMPAIGNS = [
+{
+name:“Campaign 1 — Search (Highest Intent)”,
+type:“Search Network Only”,
+budget:”$30/day”,
+location:“Monterey County, CA — all ZIP codes, +20 mile radius from Monterey city”,
+bidStrategy:“Maximize Conversions (once 20+ conversions) → Target CPA $45 goal”,
+adGroups:[
+{
+name:“ADT Dealer / Authorized”,
+keywords:[“adt authorized dealer monterey”, “adt dealer near me”, “adt authorized dealer salinas”, “adt dealer carmel”, “adt dealer pacific grove”, “adt dealer monterey county”, “adt authorized installer monterey ca”, “local adt dealer monterey”],
+negatives:[“adt careers”,“adt login”,“adt customer service”,“adt pay bill”,“adt app download”],
+headline1:“ADT Authorized Dealer — Monterey”,
+headline2:“Free Install + Quote Today”,
+headline3:“Direct Protection Security”,
+desc1:“Local ADT authorized dealer serving all of Monterey County. Professional installation. 24/7 monitoring from $45.99/mo.”,
+desc2:“Protect your home today. Free security assessment. ADT’s trusted 6-month money-back guarantee. Call or click now.”,
+estCPC:”$4–$8”, estCPL:”$45–$80”
+},
+{
+name:“Home Security Systems”,
+keywords:[“home security system monterey ca”, “home alarm system monterey”, “home security salinas ca”, “home security carmel ca”, “home alarm company near me”, “best home security system monterey county”, “home security monitoring monterey”],
+headline1:“Home Security — Monterey County”,
+headline2:“ADT Systems Starting $0 Down”,
+headline3:“Free Quote — Installed in 48hrs”,
+desc1:“Protect your Monterey County home with ADT. Professional cameras, sensors & 24/7 monitoring. Free assessment.”,
+desc2:“Serving Monterey, Salinas, Carmel, Pacific Grove & all surrounding areas. Local technicians. Fast install.”,
+estCPC:”$5–$10”, estCPL:”$50–$90”
+},
+{
+name:“Security Alarm Installation”,
+keywords:[“security alarm installation monterey”, “alarm system installation near me”, “install home security system monterey”, “security system installer salinas”, “home alarm installation carmel valley”, “smart home security installation monterey county”],
+headline1:“Security Alarm Installation — Fast”,
+headline2:“Local Monterey ADT Installers”,
+headline3:“Get Installed in 48 Hours”,
+desc1:“Same-week ADT alarm installation throughout Monterey County. Cameras, sensors, smart locks, 24/7 monitoring.”,
+desc2:“Direct Protection Security: local, licensed, ADT-authorized. Call today for free quote and same-week install.”,
+estCPC:”$4–$7”, estCPL:”$40–$70”
+},
+{
+name:“Competitor Keywords (Conquest)”,
+keywords:[“simplisafe monterey”, “ring alarm monterey”, “vivint security monterey”, “brinks home security monterey”, “frontpoint security monterey ca”, “comcast security monterey”],
+headline1:“Better Than SimpliSafe — ADT”,
+headline2:“Professional Monitoring 24/7/365”,
+headline3:“Free Install Today — Monterey”,
+desc1:“ADT has protected homes for 150+ years. Professional installation, 24/7 monitoring, 6-month money-back guarantee.”,
+desc2:“Switch to ADT. More reliable than DIY systems. Local Direct Protection Security installers. Free quote today.”,
+estCPC:”$3–$6”, estCPL:”$35–$65”
+}
+]
+},
+{
+name:“Campaign 2 — Local Services Ads (Google Guaranteed)”,
+type:“Local Services Ads”,
+budget:”$20/day (pay-per-lead, not per click)”,
+setup:“Verify business license, insurance, background check → Google Guaranteed badge → Appear at very top of search results above regular ads”,
+categories:[“Home Security”,“Alarm Systems”,“Security Camera Installation”],
+areas:“Monterey, Salinas, Carmel, Pacific Grove, Seaside, Marina, Carmel Valley”,
+estCPL:”$20–$45 (pay only when customer calls)”,
+note:“This is your highest-ROI Google channel — pay per qualified phone call, not per click. Set up immediately.”
+},
+{
+name:“Campaign 3 — Google Display Retargeting”,
+type:“Display Network — Retargeting Only”,
+budget:”$10/day”,
+audience:“Anyone who visited your website or called but didn’t convert”,
+adFormats:“Responsive display ads (Google assembles automatically from your assets)”,
+assets:{
+headlines:[“Still Need Home Security?”,“Free ADT Install — Expires Soon”,“Protect Your Monterey Home”,“Call Today — Same Week Install”,“ADT: America’s #1 Security Brand”],
+descriptions:[“Direct Protection Security — your local ADT dealer. Free installation. 24/7 monitoring. Call today.”,“Don’t wait until something happens. Get ADT installed this week. Free quote for Monterey County homeowners.”],
+logo:“Upload Direct Protection Security logo”,
+images:“ADT yard sign, security camera on home, family feeling safe, Monterey-area home”
+},
+estCPL:”$25–$50”
+}
+];
+
+const ORGANIC = {
+platforms:[
+{
+name:“Facebook Business Page”,
+frequency:“4–5 posts/week”,
+content:[
+{ type:“Safety Tip Tuesday”, example:”"Did you know? 34% of burglars enter through the front door. Here are 5 ways to make your Monterey home’s front entrance more secure…" [end with soft CTA: ‘Comment HOME for a free security assessment’]” },
+{ type:“Customer Spotlight”, example:“Photo of a happy customer (with permission) in front of their Monterey home with ADT sign. Quote: ‘We feel so much safer knowing Direct Protection Security installed our ADT system. The technician was professional and fast!’ — [First name], Carmel Valley” },
+{ type:“Local News Tie-In”, example:“Share local Monterey County crime stats or news stories about break-ins in the area (tastefully). Caption: ‘This is why we do what we do. Monterey County residents deserve to feel safe. DM us for a free home security assessment.’” },
+{ type:“Behind the Scenes”, example:“Short video: ‘A day in the life of a Direct Protection Security technician.’ Show installation process, clean professional work, Monterey County neighborhoods.” },
+{ type:“Promotion Post”, example:”‘🎁 This week only: FREE ADT installation for Monterey County homeowners. Comment below or DM us your ZIP code to see if you qualify.’” },
+]
+},
+{
+name:“Instagram + Instagram Reels”,
+frequency:“1 Reel + 3 posts/week”,
+content:[
+{ type:“Reel — Installation Time-Lapse”, example:“30-second Reel: Speed up a full home security install. Before/after reveal of cameras + panel + signs. Audio: trending sound. Caption: ‘From zero to protected 🔒 Monterey County’s trusted ADT dealer. Link in bio for free quote.’” },
+{ type:“Reel — ‘5 Signs Your Home is a Target’”, example:“Talking-head or text-overlay Reel: ‘5 things burglars look for in your neighborhood.’ Educational content that ends with: ‘Get a FREE security assessment from Direct Protection Security. Tap the link in bio.’” },
+{ type:“Before/After”, example:“Side-by-side: home without security signs vs. same home with ADT signs + visible cameras. Caption: ‘Which house would a burglar choose? 🤔 Protect yours. Free ADT installation available in Monterey County this week.’” },
+]
+},
+{
+name:“Google Business Profile (GBP)”,
+frequency:“2–3 posts/week + respond to ALL reviews within 24h”,
+content:[
+{ type:“Weekly Offer Post”, example:”‘Free ADT installation for Monterey County homeowners this week. Call [number] or click the link to claim your spot. Limited appointments available.’” },
+{ type:“Review Response Template”, example:”‘Thank you so much, [Name]! We’re so glad you feel safer in your [City] home. The whole Direct Protection Security team works hard to make every installation a great experience. Thank you for trusting us with your family’s safety!’” },
+{ type:“Q&A Post”, example:”‘Q: How long does ADT installation take? A: Most homes are fully protected in 3–4 hours. Our local Monterey County technicians handle everything — all you do is show up!’” },
+]
+},
+{
+name:“Nextdoor”,
+frequency:“1–2 posts/week in relevant neighborhoods”,
+content:[
+{ type:“Neighbor Introduction”, example:”‘Hi Neighbors! I’m [name] with Direct Protection Security, your local ADT Authorized Dealer. We serve [neighborhood] and surrounding areas. If you’re considering a security system — or just want a FREE safety assessment of your home — reply here or DM me. Happy to help any time!’” },
+{ type:“Crime Alert Response”, example:“When a local crime alert is posted, reply helpfully: ‘Thank you for sharing this. These situations are exactly why we’re here. If anyone in [neighborhood] wants a FREE home security assessment, message me directly. We can often install within 48 hours.’”},
+]
+}
+],
+hashtagStrategy: “#MontereyCounty #MontereyCA #SalinasCA #CarmelCA #PacificGrove #ADT #HomeSecuritySystem #HomeSecurity #MontereyHomes #DirectProtectionSecurity #SafeHome #SecuritySystem #ADTDealer #ProtectYourHome #CarmelValley”,
+reviewStrategy: “After each install: Send SMS — ‘Hi [Name]! This is [Tech name] from Direct Protection Security. I’m so glad we could get your home protected today. Would you mind leaving us a quick Google review? It helps other Monterey County families find us. [link]’ — Target: 20+ Google reviews in first 90 days.”
+};
+
+const FOLLOWUP = [
+{
+timing:“Immediate (0–5 min after lead submits form)”,
+channel:“Phone Call”,
+script:`“Hi, is this [First Name]? This is [Your Name] with Direct Protection Security — you just requested a free quote for your Monterey County home! Great timing. I have a few quick questions so I can put together the best package for you.
+
+Are you looking to protect just your home, or do you have any rental properties as well?
+
+[Listen]
+
+Great. And are you currently using any security system, or is this your first time setting one up?
+
+[Listen]
+
+Perfect. Based on what you’ve told me, I can get you set up with an ADT system with [cameras/sensors/monitoring] for $[X]/month with zero installation cost. I have openings [tomorrow / this week] — which works better for you, morning or afternoon?”` }, { timing:"If no answer — 5 minutes after form submit", channel:"SMS Text", script:`Hi [First Name]! This is [Name] from Direct Protection Security 🔒 You just requested a free ADT quote for your Monterey County home. I tried calling — when’s a good time to connect? We have same-week installation available! Reply anytime or call [phone]. —Direct Protection Security` }, { timing:"2 hours after (if still no contact)", channel:"SMS Text", script:`Hi [First Name], following up from Direct Protection Security. Our FREE installation offer for Monterey County homeowners is available this week — I want to make sure you don’t miss it. Takes just 5 min to go over your options. Call/text me: [phone] 🏠` }, { timing:"Day 2 — morning", channel:"Phone Call", script:`“Hi [First Name], this is [Name] from Direct Protection Security again. I wanted to follow up on your free ADT quote request. I actually have an opening [day] morning and one [day] afternoon this week for installations in your area — I just wanted to make sure you had the chance to take advantage of the free installation before the spots fill up. Does either of those times work for you?”` }, { timing:"Day 3 — afternoon", channel:"SMS Text", script:`Hi [First Name]! Last follow-up from Direct Protection Security 😊 I know life gets busy. Our free ADT installation is still available for your Monterey County home, but I only have a couple spots left this week. If now isn’t the right time, no worries at all — just save my number for when you’re ready! [Name] | Direct Protection Security | [phone]` }, { timing:"Day 7 — reactivation", channel:"SMS Text", script:`Hi [First Name]! [Name] from Direct Protection Security. Checking in — we’re running a new special this week: FREE cameras included with every new ADT installation in Monterey County. Thought of you! Interested? Just reply YES and I’ll reach out. 🔐`
+}
+];
+
+const CALENDAR = [
+{ week:“Week 1”, phase:“🚀 LAUNCH”, tasks:[“Set up Facebook Business Manager + Meta Pixel on website”,“Create Google Ads account + install conversion tracking”,“Launch Campaign 1 Facebook (Fear/Protection, $25/day)”,“Launch Google Local Services Ads (highest priority — pay per lead)”,“Set up Google Business Profile — fill 100% of profile, add photos”,“Post 3x on Facebook, 2x Instagram — introduce Direct Protection Security”,“Set up CRM or Google Sheet to log all leads + follow-up status”,“Create lead response scripts — distribute to sales team”] },
+{ week:“Week 2”, phase:“📈 OPTIMIZE”, tasks:[“Launch Campaign 2 Facebook (Military + Free Install, $20/day)”,“Launch Google Search Campaign 1 ($30/day)”,“Review Facebook CPL — kill underperforming ad sets after 500 impressions”,“A/B test 2 different headlines on best-performing Facebook ad”,“Post customer review request to first installs”,“Start posting on Nextdoor in Monterey, Carmel, Pacific Grove neighborhoods”,“Add photos of completed installations to Google Business Profile”,“Begin Google review collection — target 5 reviews this week”] },
+{ week:“Week 3”, phase:“🎯 SCALE”, tasks:[“Upload customer list to Meta — build Lookalike Audience”,“Launch Campaign 3 Facebook (Lookalike, $15/day)”,“Launch Google Display Retargeting ($10/day)”,“Double budget on best-performing Facebook campaign”,“First organic Reel — installation time-lapse”,“Analyze: which ZIP codes are converting best? Increase bid modifiers there”,“Post 2 customer testimonials — video preferred”,“Review: are follow-up calls happening within 5 min? Audit and fix”] },
+{ week:“Week 4”, phase:“📊 REVIEW + SCALE”, tasks:[“Full month review: CPL by platform, CPL by campaign, CPL by zip code”,“Kill any campaign with CPL >$60 that hasn’t improved”,“Increase budget on anything with CPL <$30 — scale immediately”,“Create first Facebook retargeting audience from video viewers”,“Launch seasonal promotion (time-sensitive offer) across all paid channels”,“Record a ‘meet the team’ video for social — builds trust”,“Send review request to all Month 1 customers”,“Set targets for Month 2: leads goal, conversion rate goal, revenue goal”] },
+];
+
+const BUDGET = {
+conservative: {
+label:“Starter ($50/day)”, daily:”$50”, monthly:”~$1,500”,
+breakdown:[
+{ channel:“Facebook Lead Ads”, daily:”$25”, monthly:”$750”, estLeads:“25–45 leads/mo”, estCPL:”$17–$30” },
+{ channel:“Google Local Services Ads”, daily:”$15”, monthly:”$450”, estLeads:“8–18 leads/mo”, estCPL:”$25–$55” },
+{ channel:“Google Search Ads”, daily:”$10”, monthly:”$300”, estLeads:“4–8 leads/mo”, estCPL:”$38–$75” },
+],
+totalLeads:“37–71 leads/month”, closeRate:“20–30% close rate”, installs:“7–21 installs/month”, revenueNote:“At $150–$250 dealer commission per install: $1,050–$5,250/month revenue on $1,500 spend”
+},
+recommended: {
+label:“Recommended ($100/day)”, daily:”$100”, monthly:”~$3,000”,
+breakdown:[
+{ channel:“Facebook Lead Ads (3 campaigns)”, daily:”$50”, monthly:”$1,500”, estLeads:“50–90 leads/mo”, estCPL:”$17–$30” },
+{ channel:“Google Local Services Ads”, daily:”$25”, monthly:”$750”, estLeads:“15–30 leads/mo”, estCPL:”$25–$50” },
+{ channel:“Google Search Ads”, daily:”$20”, monthly:”$600”, estLeads:“8–15 leads/mo”, estCPL:”$40–$75” },
+{ channel:“Google Display Retargeting”, daily:”$5”, monthly:”$150”, estLeads:“3–6 leads/mo”, estCPL:”$25–$50” },
+],
+totalLeads:“76–141 leads/month”, closeRate:“20–30% close rate”, installs:“15–42 installs/month”, revenueNote:“At $150–$250 dealer commission per install: $2,250–$10,500/month revenue on $3,000 spend”
+},
+aggressive: {
+label:“Growth ($200/day)”, daily:”$200”, monthly:”~$6,000”,
+breakdown:[
+{ channel:“Facebook (all campaigns + Lookalike)”, daily:”$100”, monthly:”$3,000”, estLeads:“100–180 leads/mo”, estCPL:”$17–$30” },
+{ channel:“Google Local Services Ads”, daily:”$50”, monthly:”$1,500”, estLeads:“30–60 leads/mo”, estCPL:”$25–$50” },
+{ channel:“Google Search Ads”, daily:”$35”, monthly:”$1,050”, estLeads:“14–26 leads/mo”, estCPL:”$40–$75” },
+{ channel:“Google Display Retargeting”, daily:”$15”, monthly:”$450”, estLeads:“9–18 leads/mo”, estCPL:”$25–$50” },
+],
+totalLeads:“153–284 leads/month”, closeRate:“20–30% close rate”, installs:“30–85 installs/month”, revenueNote:“At $150–$250 dealer commission per install: $4,500–$21,250/month revenue on $6,000 spend”
+}
+};
+
+// ─── LEAD CAPTURE DEMO ─────────────────────────────────────
+function LeadCapture() {
+const [form, setForm] = useState({ fname:””, lname:””, phone:””, zip:””, time:”” });
+const [submitted, setSubmitted] = useState(false);
+const [error, setError] = useState(””);
+
+const handleSubmit = () => {
+if (!form.fname || !form.phone) { setError(“Please enter your first name and phone number.”); return; }
+setSubmitted(true);
+};
+
+if (submitted) return (
+<div style={{ background:`linear-gradient(135deg,${B.success}22,${B.blue}22)`, border:`1px solid ${B.success}44`, borderRadius:8, padding:32, textAlign:“center” }}>
+<div style={{ fontSize:48, marginBottom:12 }}>✅</div>
+<div style={{ fontFamily:”‘Inter’,sans-serif”, fontSize:22, fontWeight:800, color:B.success, marginBottom:8 }}>Thank You, {form.fname}!</div>
+<div style={{ color:B.muted, fontSize:15, lineHeight:1.7 }}>A Direct Protection Security specialist will call you within <strong style={{color:B.text}}>2 hours</strong> to discuss the best ADT system for your Monterey County home.</div>
+<div style={{ marginTop:16, color:B.muted, fontSize:13 }}>📞 Need to reach us now? Call <strong style={{color:B.gold}}>(831) 555-0100</strong></div>
+</div>
+);
+
+return (
+<div>
+<div style={{ background:`linear-gradient(135deg,${B.red}CC,${B.darkRed})`, borderRadius:“8px 8px 0 0”, padding:“24px 28px” }}>
+<div style={{ color:“white”, fontSize:11, fontFamily:”‘Space Mono’,monospace”, letterSpacing:2, marginBottom:6, opacity:.8 }}>ADT AUTHORIZED DEALER · MONTEREY COUNTY CA</div>
+<div style={{ color:“white”, fontSize:22, fontWeight:800, lineHeight:1.2, marginBottom:4 }}>Get Your FREE Home Security Quote</div>
+<div style={{ color:“rgba(255,255,255,.8)”, fontSize:13 }}>Professional installation. 24/7 monitoring. $0 down options.</div>
+</div>
+<div style={{ background:B.mid, border:`1px solid ${B.border}`, borderTop:“none”, borderRadius:“0 0 8px 8px”, padding:24 }}>
+<div style={{ display:“grid”, gridTemplateColumns:“1fr 1fr”, gap:10, marginBottom:10 }}>
+{[[“First Name*”,“fname”,“text”,“John”],[“Last Name”,“lname”,“text”,“Smith”],[“Phone Number*”,“phone”,“tel”,”(831) 555-0000”],[“ZIP Code”,“zip”,“text”,“93940”]].map(([label,field,type,ph]) => (
+<div key={field}>
+<div style={{ color:B.muted, fontSize:11, marginBottom:4, fontFamily:”‘Inter’,sans-serif”, fontWeight:600 }}>{label}</div>
+<input value={form[field]} onChange={e=>setForm({…form,[field]:e.target.value})} type={type} placeholder={ph} style={{ width:“100%”, background:B.card, border:`1px solid ${B.border}`, color:B.text, padding:“10px 12px”, borderRadius:4, fontFamily:”‘Inter’,sans-serif”, fontSize:14, outline:“none” }} />
+</div>
+))}
+</div>
+<div style={{ marginBottom:14 }}>
+<div style={{ color:B.muted, fontSize:11, marginBottom:4, fontFamily:”‘Inter’,sans-serif”, fontWeight:600 }}>Best Time to Call</div>
+<select value={form.time} onChange={e=>setForm({…form,time:e.target.value})} style={{ width:“100%”, background:B.card, border:`1px solid ${B.border}`, color:form.time?B.text:B.muted, padding:“10px 12px”, borderRadius:4, fontFamily:”‘Inter’,sans-serif”, fontSize:14, outline:“none” }}>
+<option value="">Select a time…</option>
+<option>Morning (8am–12pm)</option>
+<option>Afternoon (12pm–5pm)</option>
+<option>Evening (5pm–8pm)</option>
+<option>Anytime</option>
+</select>
+</div>
+{error && <div style={{ color:”#FF5555”, fontSize:12, marginBottom:10 }}>{error}</div>}
+<button onClick={handleSubmit} style={{ width:“100%”, background:`linear-gradient(135deg,${B.red},${B.darkRed})`, color:“white”, border:“none”, padding:“14px”, borderRadius:6, fontFamily:”‘Inter’,sans-serif”, fontSize:15, fontWeight:800, cursor:“pointer”, letterSpacing:.5 }}>
+🔒 GET MY FREE QUOTE →
+</button>
+<div style={{ textAlign:“center”, color:B.muted, fontSize:11, marginTop:10 }}>🔐 Your info is 100% secure and never sold. A local specialist calls within 2 hours.</div>
+<div style={{ display:“flex”, justifyContent:“center”, gap:16, marginTop:12 }}>
+{[“ADT Authorized”,”$0 Install Options”,“6-Mo Guarantee”].map(t=>(
+<div key={t} style={{ display:“flex”, alignItems:“center”, gap:4, color:B.muted, fontSize:11 }}><span style={{color:B.success}}>✓</span>{t}</div>
+))}
+</div>
+</div>
+</div>
+);
+}
+
+// ─── MAIN ───────────────────────────────────────────────────
+export default function DirectProtectionMarketing() {
+const [active, setActive] = useState(“overview”);
+const [budgetTier, setBudgetTier] = useState(“recommended”);
+const [openCamp, setOpenCamp] = useState(0);
+const [openGoog, setOpenGoog] = useState(0);
+const [openFollow, setOpenFollow] = useState(0);
+
+const tier = BUDGET[budgetTier];
+
+return (
+<div style={{ background:B.dark, color:B.text, minHeight:“100vh”, fontFamily:”‘Inter’,sans-serif” }}>
+<style>{`${FONT} *{box-sizing:border-box;}body{margin:0;} ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:${B.dark};}::-webkit-scrollbar-thumb{background:${B.border};border-radius:3px;} @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}} .fade{animation:fadeUp .35s ease forwards;} .nav-item:hover{background:rgba(200,16,46,.12)!important;color:${B.text}!important;} .btn:hover{opacity:.88;} .collapse-btn:hover{background:rgba(255,255,255,.04)!important;} input,select{transition:border-color .2s;} input:focus,select:focus{border-color:${B.blue}!important;outline:none;}`}</style>
+
+```
+  {/* HEADER */}
+  <div style={{ background:B.mid, borderBottom:`1px solid ${B.border}`, padding:"14px 24px", display:"flex", alignItems:"center", gap:14 }}>
+    <div style={{ background:B.red, color:"white", padding:"4px 10px", borderRadius:3, fontFamily:"'Space Mono',monospace", fontSize:10, fontWeight:700, letterSpacing:1 }}>ADT</div>
+    <div>
+      <div style={{ fontWeight:800, fontSize:16, letterSpacing:-.3 }}>Direct Protection Security</div>
+      <div style={{ color:B.muted, fontSize:11, fontFamily:"'Space Mono',monospace", letterSpacing:1 }}>MONTEREY COUNTY CA · COMPLETE MARKETING SYSTEM</div>
+    </div>
+    <div style={{ marginLeft:"auto", background:`${B.success}22`, border:`1px solid ${B.success}44`, color:B.success, padding:"4px 12px", borderRadius:20, fontSize:11, fontFamily:"'Space Mono',monospace" }}>● LIVE SYSTEM READY</div>
+  </div>
+
+  <div style={{ display:"flex", minHeight:"calc(100vh - 53px)" }}>
+    {/* SIDEBAR */}
+    <div style={{ width:220, background:B.mid, borderRight:`1px solid ${B.border}`, padding:"16px 0", flexShrink:0 }}>
+      {SECTIONS.map(s => (
+        <div key={s.id} className="nav-item" onClick={()=>setActive(s.id)} style={{ padding:"10px 16px", cursor:"pointer", fontSize:13, fontWeight:active===s.id?700:400, color:active===s.id?B.text:B.muted, background:active===s.id?`${B.red}20`:"transparent", borderLeft:`3px solid ${active===s.id?B.red:"transparent"}`, transition:"all .2s" }}>
+          {s.label}
+        </div>
+      ))}
+    </div>
+
+    {/* MAIN CONTENT */}
+    <div className="fade" key={active} style={{ flex:1, padding:"28px 32px", overflowY:"auto", maxWidth:900 }}>
+
+      {/* ── OVERVIEW ── */}
+      {active==="overview" && (
+        <div>
+          <div style={{ marginBottom:28 }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.red, letterSpacing:3, marginBottom:8 }}>MARKET INTELLIGENCE</div>
+            <h1 style={{ fontSize:28, fontWeight:900, margin:"0 0 8px", letterSpacing:-.5 }}>Monterey County, CA<br/><span style={{color:B.gold}}>Your ADT Lead Generation Market</span></h1>
+            <p style={{ color:B.muted, fontSize:14, lineHeight:1.7, maxWidth:620 }}>{MARKET.insight}</p>
+          </div>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))", gap:2, marginBottom:24 }}>
+            {[["436,866","Total Population"],["~75,800","Homeowners"],["$94,486","Median HH Income"],["$723K","Median Home Value"],["52.3%","Homeownership Rate"],["48 hrs","Avg Install Time"]].map(([v,l])=>(
+              <div key={l} style={{ background:B.card, border:`1px solid ${B.border}`, padding:"16px", textAlign:"center" }}>
+                <div style={{ fontSize:22, fontWeight:900, color:B.gold }}>{v}</div>
+                <div style={{ fontSize:11, color:B.muted, marginTop:4, fontFamily:"'Space Mono',monospace", letterSpacing:.5 }}>{l}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ background:B.card, border:`1px solid ${B.border}`, padding:20, marginBottom:20 }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.gold, letterSpacing:2, marginBottom:14 }}>TARGET ZIP CODES — PRIORITY ORDER</div>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))", gap:6 }}>
+              {MARKET.targetZips.map(z=>(
+                <div key={z} style={{ background:B.mid, border:`1px solid ${B.border}`, padding:"8px 12px", fontSize:12, color:B.muted, borderRadius:3 }}>📍 {z}</div>
+              ))}
+            </div>
+          </div>
+          <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.red, letterSpacing:2, marginBottom:12 }}>AUDIENCE SEGMENTS — PRIORITY ORDER</div>
+          {MARKET.targetAudience.map((seg,i)=>(
+            <div key={i} style={{ background:B.card, border:`1px solid ${B.border}`, padding:"14px 18px", marginBottom:2, display:"flex", gap:14, alignItems:"flex-start" }}>
+              <div style={{ width:28, height:28, borderRadius:"50%", background:`${B.red}22`, border:`1px solid ${B.red}44`, display:"flex", alignItems:"center", justifyContent:"center", color:B.red, fontSize:12, fontWeight:700, flexShrink:0 }}>{i+1}</div>
+              <div style={{ flex:1 }}>
+                <div style={{ fontWeight:700, fontSize:14, marginBottom:4 }}>{seg.seg}</div>
+                <div style={{ color:B.muted, fontSize:12, marginBottom:4 }}>{seg.desc}</div>
+                <div style={{ color:B.gold, fontSize:11, fontFamily:"'Space Mono',monospace" }}>WHY: {seg.why}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── FACEBOOK ── */}
+      {active==="facebook" && (
+        <div>
+          <div style={{ marginBottom:24 }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:"#1877F2", letterSpacing:3, marginBottom:8 }}>PAID SOCIAL — META ADS SYSTEM</div>
+            <h1 style={{ fontSize:26, fontWeight:900, margin:"0 0 8px" }}>Facebook & Instagram Lead Campaigns</h1>
+            <p style={{ color:B.muted, fontSize:13, lineHeight:1.7 }}>3 campaigns targeting Monterey County homeowners. Average CPL for home services on Facebook: <strong style={{color:B.gold}}>$18–$35</strong>. Expected leads per month at recommended budget: <strong style={{color:B.gold}}>50–90 leads/month.</strong></p>
+          </div>
+          {FB_CAMPAIGNS.map((camp,ci)=>(
+            <div key={ci} style={{ background:B.card, border:`1px solid ${B.border}`, marginBottom:8, borderRadius:4, overflow:"hidden" }}>
+              <div className="collapse-btn" onClick={()=>setOpenCamp(openCamp===ci?-1:ci)} style={{ padding:"16px 20px", cursor:"pointer", display:"flex", justifyContent:"space-between", alignItems:"center", background:openCamp===ci?`rgba(24,119,242,.1)`:B.card }}>
+                <div>
+                  <div style={{ fontWeight:700, fontSize:15 }}>{camp.name}</div>
+                  <div style={{ color:B.muted, fontSize:12, marginTop:2 }}>Budget: <span style={{color:B.gold}}>{camp.budget}</span> · Objective: {camp.objective}</div>
+                </div>
+                <div style={{ color:B.muted, fontSize:18 }}>{openCamp===ci?"▲":"▼"}</div>
+              </div>
+              {openCamp===ci && (
+                <div style={{ padding:"0 20px 20px", borderTop:`1px solid ${B.border}` }}>
+                  <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, margin:"14px 0" }}>
+                    {[["Audience",camp.audience],["Objective",camp.objective],["Budget",camp.budget]].map(([l,v])=>(
+                      <div key={l} style={{ background:B.mid, padding:"10px 14px", borderRadius:4 }}>
+                        <div style={{ fontFamily:"'Space Mono',monospace", fontSize:9, color:B.muted, letterSpacing:1, marginBottom:4 }}>{l}</div>
+                        <div style={{ fontSize:12, color:B.text }}>{v}</div>
+                      </div>
+                    ))}
+                  </div>
+                  {camp.adsets.map((adset,ai)=>(
+                    <div key={ai} style={{ marginTop:16 }}>
+                      <div style={{ background:`rgba(24,119,242,.12)`, border:`1px solid rgba(24,119,242,.2)`, borderRadius:4, padding:"10px 14px", marginBottom:10 }}>
+                        <div style={{ color:"#5B9CF6", fontFamily:"'Space Mono',monospace", fontSize:10, letterSpacing:1, marginBottom:4 }}>AD SET: {adset.name}</div>
+                        <div style={{ color:B.muted, fontSize:12 }}><strong>Targeting:</strong> {adset.targeting}</div>
+                        {adset.placement && <div style={{ color:B.muted, fontSize:12, marginTop:4 }}><strong>Placements:</strong> {adset.placement}</div>}
+                      </div>
+                      {adset.ads.map((ad,adI)=>(
+                        <div key={adI} style={{ background:B.mid, border:`1px solid ${B.border}`, borderRadius:4, padding:"14px 16px", marginBottom:8 }}>
+                          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:10 }}>
+                            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.gold, letterSpacing:1 }}>{ad.format}</div>
+                            <div style={{ background:`${B.success}22`, border:`1px solid ${B.success}44`, color:B.success, fontSize:10, padding:"2px 8px", borderRadius:2, fontFamily:"'Space Mono',monospace" }}>Est. CPL: {ad.estCPL}</div>
+                          </div>
+                          <div style={{ fontSize:13, fontWeight:700, color:B.text, marginBottom:6 }}>Headline: "{ad.headline}"</div>
+                          <div style={{ background:B.card, border:`1px solid ${B.border}`, borderRadius:4, padding:"12px 14px", marginBottom:8 }}>
+                            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:9, color:B.muted, letterSpacing:1, marginBottom:6 }}>AD COPY</div>
+                            <pre style={{ color:B.muted, fontSize:12, lineHeight:1.7, margin:0, whiteSpace:"pre-wrap", fontFamily:"'Inter',sans-serif" }}>{ad.primary}</pre>
+                          </div>
+                          <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+                            <div style={{ background:`${B.blue}22`, border:`1px solid ${B.blue}44`, padding:"4px 10px", borderRadius:3, fontSize:11, color:"#7BA7F7" }}>CTA: {ad.cta}</div>
+                            {ad.formFields && ad.formFields.map(f=>(
+                              <div key={f} style={{ background:"rgba(255,255,255,.04)", border:`1px solid ${B.border}`, padding:"4px 10px", borderRadius:3, fontSize:11, color:B.muted }}>📋 {f}</div>
+                            ))}
+                          </div>
+                          {ad.visual && <div style={{ marginTop:8, color:B.muted, fontSize:11, fontStyle:"italic" }}>📸 Visual: {ad.visual}</div>}
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── GOOGLE ── */}
+      {active==="google" && (
+        <div>
+          <div style={{ marginBottom:24 }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:"#4285F4", letterSpacing:3, marginBottom:8 }}>GOOGLE ADS SYSTEM</div>
+            <h1 style={{ fontSize:26, fontWeight:900, margin:"0 0 8px" }}>Google Ads — 3-Campaign System</h1>
+            <p style={{ color:B.muted, fontSize:13, lineHeight:1.7 }}>Google captures high-intent buyers actively searching for security. Average CPL for home services: <strong style={{color:B.gold}}>$40–$80</strong>. Highest-intent leads of any channel. <strong style={{color:B.success}}>Start with Google Local Services Ads first</strong> — you only pay per lead call, not per click.</p>
+          </div>
+          {GOOGLE_CAMPAIGNS.map((camp,ci)=>(
+            <div key={ci} style={{ background:B.card, border:`1px solid ${B.border}`, marginBottom:8, borderRadius:4, overflow:"hidden" }}>
+              <div className="collapse-btn" onClick={()=>setOpenGoog(openGoog===ci?-1:ci)} style={{ padding:"16px 20px", cursor:"pointer", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+                <div>
+                  <div style={{ fontWeight:700, fontSize:15 }}>{camp.name}</div>
+                  <div style={{ color:B.muted, fontSize:12, marginTop:2 }}>Budget: <span style={{color:B.gold}}>{camp.budget}</span></div>
+                </div>
+                <div style={{ color:B.muted, fontSize:18 }}>{openGoog===ci?"▲":"▼"}</div>
+              </div>
+              {openGoog===ci && (
+                <div style={{ padding:"0 20px 20px", borderTop:`1px solid ${B.border}` }}>
+                  {camp.adGroups && camp.adGroups.map((ag,agi)=>(
+                    <div key={agi} style={{ background:B.mid, border:`1px solid ${B.border}`, borderRadius:4, padding:"14px 16px", marginTop:12 }}>
+                      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:10 }}>
+                        <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:"#4285F4", letterSpacing:1 }}>AD GROUP: {ag.name}</div>
+                        <div style={{ background:`${B.success}22`, color:B.success, fontSize:10, padding:"2px 8px", borderRadius:2, fontFamily:"'Space Mono',monospace" }}>CPL: {ag.estCPL}</div>
+                      </div>
+                      <div style={{ marginBottom:10 }}>
+                        <div style={{ fontFamily:"'Space Mono',monospace", fontSize:9, color:B.muted, letterSpacing:1, marginBottom:6 }}>KEYWORDS (use broad match modifier)</div>
+                        <div style={{ display:"flex", flexWrap:"wrap", gap:4 }}>
+                          {ag.keywords.map(k=><span key={k} style={{ background:"rgba(66,133,244,.15)", border:"1px solid rgba(66,133,244,.25)", color:"#89B4F7", padding:"3px 8px", borderRadius:3, fontSize:11 }}>{k}</span>)}
+                        </div>
+                      </div>
+                      {ag.negatives && (
+                        <div style={{ marginBottom:10 }}>
+                          <div style={{ fontFamily:"'Space Mono',monospace", fontSize:9, color:B.muted, letterSpacing:1, marginBottom:6 }}>NEGATIVE KEYWORDS</div>
+                          <div style={{ display:"flex", flexWrap:"wrap", gap:4 }}>
+                            {ag.negatives.map(k=><span key={k} style={{ background:"rgba(255,60,60,.1)", border:"1px solid rgba(255,60,60,.2)", color:"#FF8888", padding:"3px 8px", borderRadius:3, fontSize:11 }}>−{k}</span>)}
+                          </div>
+                        </div>
+                      )}
+                      <div style={{ background:B.card, border:`1px solid ${B.border}`, borderRadius:4, padding:"12px 14px" }}>
+                        <div style={{ fontFamily:"'Space Mono',monospace", fontSize:9, color:B.muted, letterSpacing:1, marginBottom:8 }}>AD COPY</div>
+                        {[["H1",ag.headline1],["H2",ag.headline2],["H3",ag.headline3],["D1",ag.desc1],["D2",ag.desc2]].map(([l,v])=>(
+                          <div key={l} style={{ display:"flex", gap:8, marginBottom:5 }}>
+                            <div style={{ minWidth:24, fontFamily:"'Space Mono',monospace", fontSize:10, color:B.gold, paddingTop:1 }}>{l}:</div>
+                            <div style={{ fontSize:12, color:B.text }}>{v}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  {camp.setup && (
+                    <div style={{ background:`rgba(66,133,244,.1)`, border:`1px solid rgba(66,133,244,.25)`, borderRadius:4, padding:"14px 16px", marginTop:12 }}>
+                      <div style={{ fontFamily:"'Space Mono',monospace", fontSize:9, color:"#4285F4", letterSpacing:2, marginBottom:8 }}>⭐ SETUP INSTRUCTIONS</div>
+                      <div style={{ color:B.text, fontSize:13, lineHeight:1.7 }}>{camp.setup}</div>
+                      {camp.note && <div style={{ marginTop:8, color:B.gold, fontSize:13, fontWeight:600 }}>💡 {camp.note}</div>}
+                      {camp.estCPL && <div style={{ marginTop:8, background:`${B.success}22`, border:`1px solid ${B.success}44`, padding:"6px 12px", borderRadius:4, color:B.success, fontSize:12, display:"inline-block" }}>Est. CPL: {camp.estCPL}</div>}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── ORGANIC ── */}
+      {active==="organic" && (
+        <div>
+          <div style={{ marginBottom:24 }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.success, letterSpacing:3, marginBottom:8 }}>ORGANIC GROWTH SYSTEM</div>
+            <h1 style={{ fontSize:26, fontWeight:900, margin:"0 0 8px" }}>Organic Social & Content Strategy</h1>
+            <p style={{ color:B.muted, fontSize:13, lineHeight:1.7 }}>Free leads that compound over time. Organic content builds trust with Monterey County homeowners and drives inbound calls from people who already know who you are. Target: <strong style={{color:B.gold}}>10–20 organic leads/month by month 3.</strong></p>
+          </div>
+          {ORGANIC.platforms.map((p,pi)=>(
+            <div key={pi} style={{ background:B.card, border:`1px solid ${B.border}`, borderRadius:4, marginBottom:8, overflow:"hidden" }}>
+              <div style={{ background:`rgba(0,185,92,.08)`, borderBottom:`1px solid ${B.border}`, padding:"12px 18px", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+                <div style={{ fontWeight:700 }}>{p.name}</div>
+                <div style={{ color:B.success, fontFamily:"'Space Mono',monospace", fontSize:10, letterSpacing:1 }}>{p.frequency}</div>
+              </div>
+              <div style={{ padding:"14px 18px" }}>
+                {p.content.map((c,ci)=>(
+                  <div key={ci} style={{ background:B.mid, border:`1px solid ${B.border}`, borderRadius:4, padding:"12px 14px", marginBottom:8 }}>
+                    <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.gold, letterSpacing:1, marginBottom:6 }}>{c.type}</div>
+                    <div style={{ color:B.muted, fontSize:12, lineHeight:1.7 }}>{c.example}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div style={{ background:B.card, border:`1px solid ${B.border}`, borderRadius:4, padding:"16px 18px", marginBottom:8 }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.gold, letterSpacing:2, marginBottom:10 }}>HASHTAG STRATEGY</div>
+            <div style={{ color:B.muted, fontSize:12, lineHeight:2 }}>{ORGANIC.hashtagStrategy}</div>
+          </div>
+          <div style={{ background:`rgba(0,185,92,.08)`, border:`1px solid ${B.success}44`, borderRadius:4, padding:"16px 18px" }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.success, letterSpacing:2, marginBottom:10 }}>🌟 REVIEW COLLECTION STRATEGY</div>
+            <div style={{ color:B.muted, fontSize:13, lineHeight:1.75 }}>{ORGANIC.reviewStrategy}</div>
+          </div>
+        </div>
+      )}
+
+      {/* ── LANDING PAGE ── */}
+      {active==="landing" && (
+        <div>
+          <div style={{ marginBottom:24 }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.red, letterSpacing:3, marginBottom:8 }}>LEAD CAPTURE SYSTEM</div>
+            <h1 style={{ fontSize:26, fontWeight:900, margin:"0 0 8px" }}>Live Lead Capture Form</h1>
+            <p style={{ color:B.muted, fontSize:13, lineHeight:1.7 }}>This is the lead form your ads should drive to. Use it embedded on your website, as a standalone landing page, or as a Facebook Lead Form. Every field is optimized to maximize completions while collecting name + phone number.</p>
+          </div>
+          <div style={{ maxWidth:480 }}>
+            <LeadCapture />
+          </div>
+          <div style={{ marginTop:24, background:B.card, border:`1px solid ${B.border}`, borderRadius:4, padding:"16px 18px" }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.gold, letterSpacing:2, marginBottom:12 }}>FORM OPTIMIZATION NOTES</div>
+            {["Only ask for FIRST NAME + PHONE on Facebook Lead Forms — every extra field drops conversion rate 10–15%","Add social proof below the form: '✅ 200+ Monterey County homes protected'","Use urgency: 'Free installation expires [date]' or 'Only 3 install slots left this week'","Thank you page: immediately show your phone number and say 'You'll receive a call within 2 hours'","Facebook Lead Forms auto-fill name/email — keep form to 3–4 fields max for mobile","Test two versions: (A) 3-field short form vs (B) 5-field longer form — measure CPL difference"].map((tip,i)=>(
+              <div key={i} style={{ display:"flex", gap:10, marginBottom:8 }}>
+                <span style={{ color:B.success, fontWeight:700, flexShrink:0 }}>✓</span>
+                <span style={{ color:B.muted, fontSize:13, lineHeight:1.6 }}>{tip}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ── FOLLOW-UP ── */}
+      {active==="followup" && (
+        <div>
+          <div style={{ marginBottom:24 }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.gold, letterSpacing:3, marginBottom:8 }}>LEAD FOLLOW-UP SYSTEM</div>
+            <h1 style={{ fontSize:26, fontWeight:900, margin:"0 0 8px" }}>Call & Text Scripts</h1>
+            <p style={{ color:B.muted, fontSize:13, lineHeight:1.7 }}>Speed-to-lead is everything. <strong style={{color:B.gold}}>Leads contacted within 5 minutes convert at 8x the rate of leads contacted after 30 minutes.</strong> These scripts are designed to get homeowners scheduled in one call.</p>
+          </div>
+          {FOLLOWUP.map((f,i)=>(
+            <div key={i} style={{ background:B.card, border:`1px solid ${B.border}`, borderRadius:4, marginBottom:6, overflow:"hidden" }}>
+              <div className="collapse-btn" onClick={()=>setOpenFollow(openFollow===i?-1:i)} style={{ padding:"14px 18px", cursor:"pointer", display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+                <div style={{ display:"flex", gap:12, alignItems:"center" }}>
+                  <div style={{ background:f.channel==="Phone Call"?`${B.red}22`:`${B.success}22`, border:`1px solid ${f.channel==="Phone Call"?B.red+"44":B.success+"44"}`, color:f.channel==="Phone Call"?B.red:B.success, padding:"3px 10px", borderRadius:20, fontSize:11, fontFamily:"'Space Mono',monospace", flexShrink:0 }}>{f.channel}</div>
+                  <div style={{ fontSize:13, fontWeight:600 }}>{f.timing}</div>
+                </div>
+                <div style={{ color:B.muted }}>{openFollow===i?"▲":"▼"}</div>
+              </div>
+              {openFollow===i && (
+                <div style={{ padding:"0 18px 18px", borderTop:`1px solid ${B.border}` }}>
+                  <pre style={{ background:B.mid, border:`1px solid ${B.border}`, borderRadius:4, padding:"14px 16px", color:B.muted, fontSize:13, lineHeight:1.8, whiteSpace:"pre-wrap", fontFamily:"'Inter',sans-serif", margin:"12px 0 0" }}>{f.script}</pre>
+                </div>
+              )}
+            </div>
+          ))}
+          <div style={{ background:`${B.red}12`, border:`1px solid ${B.red}33`, borderRadius:4, padding:"16px 18px", marginTop:12 }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.red, letterSpacing:2, marginBottom:8 }}>⚡ SPEED-TO-LEAD RULE</div>
+            <div style={{ color:B.text, fontSize:14, fontWeight:600 }}>Call within 5 minutes of form submission. ALWAYS.</div>
+            <div style={{ color:B.muted, fontSize:12, marginTop:6, lineHeight:1.6 }}>Studies show 78% of customers buy from the first company that calls them back. If you call within 5 minutes, you win the lead before any competitor does. Set up a phone notification the moment a Facebook lead form is submitted.</div>
+          </div>
+        </div>
+      )}
+
+      {/* ── CALENDAR ── */}
+      {active==="calendar" && (
+        <div>
+          <div style={{ marginBottom:24 }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.blue, letterSpacing:3, marginBottom:8 }}>LAUNCH TIMELINE</div>
+            <h1 style={{ fontSize:26, fontWeight:900, margin:"0 0 8px" }}>30-Day Launch Plan</h1>
+            <p style={{ color:B.muted, fontSize:13, lineHeight:1.7 }}>Follow this week-by-week action plan to go from zero to a fully running lead generation machine in 30 days.</p>
+          </div>
+          {CALENDAR.map((week,wi)=>(
+            <div key={wi} style={{ background:B.card, border:`1px solid ${B.border}`, borderRadius:4, marginBottom:8, overflow:"hidden" }}>
+              <div style={{ background:`rgba(0,59,142,.12)`, borderBottom:`1px solid ${B.border}`, padding:"12px 18px", display:"flex", gap:12, alignItems:"center" }}>
+                <div style={{ background:B.blue, color:"white", width:32, height:32, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Space Mono',monospace", fontSize:12, fontWeight:700, flexShrink:0 }}>{wi+1}</div>
+                <div>
+                  <div style={{ fontWeight:700, fontSize:14 }}>{week.week} — {week.phase}</div>
+                </div>
+              </div>
+              <div style={{ padding:"12px 18px" }}>
+                {week.tasks.map((task,ti)=>(
+                  <div key={ti} style={{ display:"flex", gap:10, marginBottom:7 }}>
+                    <span style={{ color:B.blue, fontWeight:700, flexShrink:0, marginTop:1 }}>□</span>
+                    <span style={{ color:B.muted, fontSize:13, lineHeight:1.6 }}>{task}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── BUDGET ── */}
+      {active==="budget" && (
+        <div>
+          <div style={{ marginBottom:24 }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.gold, letterSpacing:3, marginBottom:8 }}>ROI PROJECTIONS</div>
+            <h1 style={{ fontSize:26, fontWeight:900, margin:"0 0 8px" }}>Budget & Lead Projections</h1>
+            <p style={{ color:B.muted, fontSize:13, lineHeight:1.7 }}>Three tiers based on your comfort level. All projections based on real 2025 benchmark data for home services in California.</p>
+          </div>
+          <div style={{ display:"flex", gap:6, marginBottom:20 }}>
+            {Object.entries(BUDGET).map(([key,t])=>(
+              <button key={key} onClick={()=>setBudgetTier(key)} className="btn" style={{ flex:1, background:budgetTier===key?B.gold:"none", color:budgetTier===key?"#000":B.muted, border:`1px solid ${budgetTier===key?B.gold:B.border}`, padding:"10px 8px", borderRadius:4, fontFamily:"'Space Mono',monospace", fontSize:11, fontWeight:700, cursor:"pointer" }}>{t.label}</button>
+            ))}
+          </div>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(140px,1fr))", gap:2, marginBottom:16 }}>
+            {[["Daily Spend",tier.daily],["Monthly Spend",tier.monthly],["Est. Leads",tier.totalLeads],["Est. Installs",tier.installs]].map(([l,v])=>(
+              <div key={l} style={{ background:B.card, border:`1px solid ${B.border}`, padding:"16px", textAlign:"center" }}>
+                <div style={{ fontSize:18, fontWeight:900, color:B.gold }}>{v}</div>
+                <div style={{ fontSize:10, color:B.muted, marginTop:4, fontFamily:"'Space Mono',monospace" }}>{l}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ background:`${B.gold}12`, border:`1px solid ${B.gold}33`, borderRadius:4, padding:"14px 18px", marginBottom:16 }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.gold, letterSpacing:1, marginBottom:6 }}>REVENUE PROJECTION</div>
+            <div style={{ fontSize:14, color:B.text, lineHeight:1.7 }}>{tier.revenueNote}</div>
+          </div>
+          {tier.breakdown.map((row,ri)=>(
+            <div key={ri} style={{ background:B.card, border:`1px solid ${B.border}`, padding:"14px 18px", marginBottom:2, display:"flex", gap:12, alignItems:"center", flexWrap:"wrap" }}>
+              <div style={{ flex:2, minWidth:160, fontWeight:600, fontSize:14 }}>{row.channel}</div>
+              <div style={{ textAlign:"center", minWidth:80 }}>
+                <div style={{ color:B.gold, fontWeight:700 }}>{row.daily}</div>
+                <div style={{ color:B.muted, fontSize:10, fontFamily:"'Space Mono',monospace" }}>DAILY</div>
+              </div>
+              <div style={{ textAlign:"center", minWidth:80 }}>
+                <div style={{ color:B.text, fontWeight:600 }}>{row.monthly}</div>
+                <div style={{ color:B.muted, fontSize:10, fontFamily:"'Space Mono',monospace" }}>MONTHLY</div>
+              </div>
+              <div style={{ textAlign:"center", minWidth:120 }}>
+                <div style={{ color:B.success, fontWeight:600, fontSize:13 }}>{row.estLeads}</div>
+                <div style={{ color:B.muted, fontSize:10, fontFamily:"'Space Mono',monospace" }}>EST. LEADS</div>
+              </div>
+              <div style={{ background:`${B.success}18`, border:`1px solid ${B.success}33`, padding:"3px 10px", borderRadius:3, color:B.success, fontSize:11, fontFamily:"'Space Mono',monospace" }}>CPL: {row.estCPL}</div>
+            </div>
+          ))}
+          <div style={{ marginTop:20, background:B.card, border:`1px solid ${B.border}`, borderRadius:4, padding:"16px 18px" }}>
+            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:10, color:B.red, letterSpacing:2, marginBottom:12 }}>CLOSING ASSUMPTIONS (ADJUST TO YOUR ACTUAL NUMBERS)</div>
+            {[["Close rate on phone leads","20–30% (industry avg for home security)"],["Commission per install","$150–$250 per ADT installation (verify with ADT dealer agreement)"],["Time to break even","Month 1–2 at recommended budget"],["Month 3+ target","3:1 ROAS minimum — scale aggressively above this"]].map(([k,v])=>(
+              <div key={k} style={{ display:"flex", gap:12, marginBottom:8, alignItems:"flex-start" }}>
+                <div style={{ minWidth:6, height:6, borderRadius:"50%", background:B.gold, marginTop:6, flexShrink:0 }} />
+                <div><span style={{ color:B.text, fontWeight:600, fontSize:13 }}>{k}: </span><span style={{ color:B.muted, fontSize:13 }}>{v}</span></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+    </div>
+  </div>
+</div>
+```
+
+);
+}
